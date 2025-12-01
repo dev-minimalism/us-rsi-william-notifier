@@ -18,6 +18,9 @@ pip install -e ".[backtest]"
 # Run the monitor
 us-rsi-william-notifier monitor
 
+# Run the Telegram bot
+us-rsi-william-notifier bot
+
 # Or run as module
 python -m us_rsi_william_notifier monitor
 
@@ -39,31 +42,48 @@ us-rsi-william-notifier backtest --start 2023-01-01 --end 2025-01-01 --cash 1000
 
 ```
 src/us_rsi_william_notifier/
-├── __init__.py      # Package exports
-├── __main__.py      # Entry: python -m us_rsi_william_notifier
-├── cli.py           # CLI commands (argparse)
-├── config.py        # Configuration from .env
-├── logger.py        # Rotating file logger
-├── indicators.py    # RSI, Williams %R calculations
-├── scanner.py       # Stock scanning with batching
-├── telegram.py      # Telegram messaging
-├── tickers.py       # Ticker list management
-├── market.py        # Market hours detection
-├── monitor.py       # Main monitoring loop
-├── backtest.py      # Backtesting engine
-└── bot.py           # Telegram bot commands
+├── __init__.py              # Public API exports
+├── __main__.py              # Entry: python -m us_rsi_william_notifier
+├── core/                    # Core functionality
+│   ├── __init__.py
+│   ├── config.py            # Configuration from .env
+│   ├── logger.py            # Rotating file logger
+│   └── market.py            # Market hours detection
+├── analysis/                # Technical analysis
+│   ├── __init__.py
+│   ├── indicators.py        # RSI, Williams %R calculations
+│   ├── scanner.py           # Stock scanning with batching
+│   └── backtest.py          # Backtesting engine
+├── notification/            # External notifications
+│   ├── __init__.py
+│   └── telegram.py          # Telegram messaging
+├── data/                    # Data management
+│   ├── __init__.py
+│   └── tickers.py           # Ticker list management
+└── cli/                     # Command-line interface
+    ├── __init__.py
+    ├── commands.py          # CLI commands (argparse)
+    ├── monitor.py           # Main monitoring loop
+    └── bot.py               # Telegram bot commands
 ```
 
 ## Using as a Library
 
 ```python
 from us_rsi_william_notifier import (
+    # Analysis
     calculate_rsi,
     calculate_williams_r,
     generate_signals,
     scan_stocks,
+    Signal,
+    ScanResult,
+    # Data
     load_tickers,
+    add_ticker,
+    # Core
     get_market_status,
+    MarketStatus,
 )
 
 # Check market status

@@ -4,9 +4,8 @@ import argparse
 import asyncio
 import sys
 
-from .tickers import load_tickers, add_ticker, remove_ticker, search_tickers
-from .scanner import scan_stocks, format_signal_message
-from .backtest import run_backtest, save_backtest_results
+from ..data import load_tickers, add_ticker, remove_ticker, search_tickers
+from ..analysis import scan_stocks, format_signal_message, run_backtest, save_backtest_results
 
 
 def cmd_list() -> None:
@@ -122,13 +121,16 @@ def cmd_backtest(start: str, end: str, cash: float) -> None:
 def main() -> None:
     """Main CLI entry point."""
     parser = argparse.ArgumentParser(
-        prog="stock-notifier",
+        prog="us-rsi-william-notifier",
         description="US Stock RSI-Williams %R Notifier"
     )
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
 
     # Monitor command
     subparsers.add_parser("monitor", help="Start the monitoring bot")
+
+    # Bot command
+    subparsers.add_parser("bot", help="Start the Telegram bot")
 
     # Ticker management
     subparsers.add_parser("list", help="List all tickers")
@@ -161,6 +163,9 @@ def main() -> None:
     if args.command == "monitor":
         from .monitor import run_monitor
         asyncio.run(run_monitor())
+    elif args.command == "bot":
+        from .bot import run_bot
+        asyncio.run(run_bot())
     elif args.command == "list":
         cmd_list()
     elif args.command == "count":

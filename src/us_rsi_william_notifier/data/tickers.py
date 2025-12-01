@@ -1,10 +1,9 @@
 """Ticker list management."""
 
 import json
-from pathlib import Path
 
-from .config import TICKERS_FILE, DATA_DIR
-from .logger import logger
+from ..core.config import TICKERS_FILE, DATA_DIR
+from ..core.logger import logger
 
 DEFAULT_TICKERS = [
     "NVDA", "MSFT", "AAPL", "AMZN", "GOOGL",

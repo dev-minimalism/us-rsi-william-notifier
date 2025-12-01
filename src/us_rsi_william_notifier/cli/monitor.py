@@ -3,12 +3,18 @@
 import asyncio
 from datetime import datetime, timedelta
 
-from .config import CHECK_INTERVAL, HEARTBEAT_INTERVAL, INDICATOR_PERIOD
-from .logger import logger
-from .market import get_market_status, get_status_emoji, MarketStatus
-from .scanner import scan_stocks, format_signal_message
-from .telegram import send_message
-from .tickers import load_tickers
+from ..core import (
+    CHECK_INTERVAL,
+    HEARTBEAT_INTERVAL,
+    INDICATOR_PERIOD,
+    logger,
+    get_market_status,
+    get_status_emoji,
+    MarketStatus,
+)
+from ..analysis import scan_stocks
+from ..notification import send_message
+from ..data import load_tickers
 
 
 async def send_heartbeat(counter: int, status: MarketStatus) -> None:

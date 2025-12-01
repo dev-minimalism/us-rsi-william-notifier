@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from .config import (
+from ..core.config import (
     BUY_WILLIAMS_THRESHOLD,
     SELL_WILLIAMS_THRESHOLD,
     BUY_RSI_THRESHOLD,

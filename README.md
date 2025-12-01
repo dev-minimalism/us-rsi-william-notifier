@@ -59,6 +59,9 @@ TELEGRAM_CHAT_ID=your_chat_id_here
 # Start monitoring
 us-rsi-william-notifier monitor
 
+# Start Telegram bot
+us-rsi-william-notifier bot
+
 # Or run as module
 python -m us_rsi_william_notifier monitor
 
@@ -141,20 +144,16 @@ Top Performers:
 
 ```
 us-rsi-william-notifier/
-├── src/us_rsi_william_notifier/  # Main package
-│   ├── __init__.py               # Public API exports
-│   ├── cli.py                    # CLI interface
-│   ├── monitor.py                # Monitoring loop
-│   ├── scanner.py                # Stock scanning
-│   ├── indicators.py             # RSI, Williams %R
-│   ├── telegram.py               # Telegram messaging
-│   ├── tickers.py                # Ticker management
-│   ├── market.py                 # Market hours
-│   ├── backtest.py               # Backtesting
-│   └── bot.py                    # Telegram bot
-├── data/                         # Ticker data
-├── pyproject.toml                # Package config
-└── .env.example                  # Environment template
+├── src/us_rsi_william_notifier/
+│   ├── __init__.py          # Public API
+│   ├── core/                 # Config, logger, market
+│   ├── analysis/             # Indicators, scanner, backtest
+│   ├── notification/         # Telegram
+│   ├── data/                 # Ticker management
+│   └── cli/                  # CLI, monitor, bot
+├── data/                     # Ticker data files
+├── pyproject.toml            # Package config
+└── .env.example              # Environment template
 ```
 
 ## License

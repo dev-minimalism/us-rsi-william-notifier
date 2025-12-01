@@ -7,8 +7,8 @@ from typing import Optional
 from yahooquery import Ticker
 
 from .indicators import calculate_rsi, calculate_williams_r, generate_signals
-from .logger import logger
-from .config import INDICATOR_PERIOD, BATCH_SIZE, BATCH_DELAY
+from ..core.logger import logger
+from ..core.config import INDICATOR_PERIOD, BATCH_SIZE, BATCH_DELAY
 
 
 @dataclass

@@ -2,8 +2,8 @@
 
 from telegram import Bot
 
-from .config import TELEGRAM_TOKEN, TELEGRAM_CHAT_ID
-from .logger import logger
+from ..core.config import TELEGRAM_TOKEN, TELEGRAM_CHAT_ID
+from ..core.logger import logger
 
 
 def get_bot() -> Bot:

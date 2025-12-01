@@ -2,14 +2,12 @@
 
 import logging
 from logging.handlers import RotatingFileHandler
-from pathlib import Path
 
 from .config import LOG_DIR, LOG_FILE
 
 
 def setup_logger() -> logging.Logger:
     """Configure and return the application logger."""
-    # Ensure log directory exists
     LOG_DIR.mkdir(parents=True, exist_ok=True)
 
     log_handler = RotatingFileHandler(
@@ -27,7 +25,7 @@ def setup_logger() -> logging.Logger:
     log_handler.setFormatter(formatter)
     console_handler.setFormatter(formatter)
 
-    logger = logging.getLogger("stock_notifier")
+    logger = logging.getLogger("us_rsi_william_notifier")
     logger.setLevel(logging.INFO)
     logger.addHandler(log_handler)
     logger.addHandler(console_handler)

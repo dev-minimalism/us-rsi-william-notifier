@@ -7,9 +7,9 @@ from pathlib import Path
 import pandas as pd
 from yahooquery import Ticker
 
-from .config import OUTPUT_DIR
+from ..core.config import OUTPUT_DIR
 from .indicators import calculate_williams_r, calculate_rsi
-from .logger import logger
+from ..core.logger import logger
 
 warnings.simplefilter(action="ignore", category=FutureWarning)
 
@@ -118,12 +118,12 @@ def run_backtest(
 
     results_df = pd.DataFrame(results)
     total_profit = total_final_value - total_initial_cash
-    total_return_rate = (total_profit / total_initial_cash) * 100
+    total_return_rate = (total_profit / total_initial_cash) * 100 if total_initial_cash > 0 else 0
 
     start_dt = datetime.strptime(start_date, "%Y-%m-%d")
     end_dt = datetime.strptime(end_date, "%Y-%m-%d")
     years = (end_dt - start_dt).days / 365.25
-    annualized_return = ((1 + total_return_rate / 100) ** (1 / years) - 1) * 100
+    annualized_return = ((1 + total_return_rate / 100) ** (1 / years) - 1) * 100 if years > 0 else 0
 
     year_avg_returns = {
         year: sum(returns) / len(returns)

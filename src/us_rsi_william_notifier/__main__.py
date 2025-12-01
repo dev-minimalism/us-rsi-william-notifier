@@ -1,4 +1,4 @@
-"""Entry point for `python -m stock_notifier`."""
+"""Entry point for `python -m us_rsi_william_notifier`."""
 
 from .cli import main
 

@@ -4,8 +4,8 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Load .env from project root
-_project_root = Path(__file__).parent.parent.parent.parent
+# Load .env from project root (5 levels up from this file)
+_project_root = Path(__file__).parent.parent.parent.parent.parent
 load_dotenv(_project_root / ".env")
 
 # Telegram configuration

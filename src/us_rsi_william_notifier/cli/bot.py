@@ -5,9 +5,9 @@ import asyncio
 from telegram import Update
 from telegram.ext import Application, CommandHandler, ContextTypes
 
-from .config import TELEGRAM_TOKEN
-from .tickers import load_tickers, add_ticker, remove_ticker, search_tickers, save_tickers, DEFAULT_TICKERS
-from .scanner import scan_stocks, format_signal_message
+from ..core import TELEGRAM_TOKEN
+from ..data import load_tickers, add_ticker, remove_ticker, search_tickers, save_tickers, DEFAULT_TICKERS
+from ..analysis import scan_stocks, format_signal_message
 
 
 async def cmd_add(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
