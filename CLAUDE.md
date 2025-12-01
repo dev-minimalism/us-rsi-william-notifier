@@ -4,82 +4,71 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-US Stock RSI-Williams %R Notifier - A Python async bot that monitors 70+ US stocks using technical indicators (RSI and Williams %R) and sends buy/sell signals via Telegram. Features real-time monitoring, dynamic ticker management, backtesting, and market-hours awareness.
+US Stock RSI-Williams %R Notifier - A Python package that monitors US stocks using technical indicators (RSI and Williams %R) and sends buy/sell signals via Telegram.
 
 ## Commands
 
-### Run the Bot
 ```bash
-# Setup
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
+# Install in development mode
+pip install -e .
 
-# Run main monitoring bot
-python3 us-rsi-william-notifier-with-scan.py
+# Or install with backtest support
+pip install -e ".[backtest]"
 
-# Run indefinitely (background)
-nohup python3 us-rsi-william-notifier-with-scan.py > /dev/null 2>&1 &
+# Run the monitor
+stock-notifier monitor
+
+# Or run as module
+python -m stock_notifier monitor
+
+# Ticker management
+stock-notifier list
+stock-notifier add TSLA
+stock-notifier remove TSLA
+stock-notifier search AAPL
+stock-notifier count
+
+# Run immediate scan
+stock-notifier scan
+
+# Run backtest
+stock-notifier backtest --start 2023-01-01 --end 2025-01-01 --cash 1000
 ```
 
-### Backtesting
-```bash
-python3 us-rsi-william-backtest.py
-# Outputs CSV and text reports to output_files/
+## Package Structure
+
+```
+src/stock_notifier/
+├── __init__.py      # Package version
+├── __main__.py      # Entry: python -m stock_notifier
+├── cli.py           # CLI commands (argparse)
+├── config.py        # Configuration from .env
+├── logger.py        # Rotating file logger
+├── indicators.py    # RSI, Williams %R calculations
+├── scanner.py       # Stock scanning with batching
+├── telegram.py      # Telegram messaging
+├── tickers.py       # Ticker list management
+├── market.py        # Market hours detection
+├── monitor.py       # Main monitoring loop
+├── backtest.py      # Backtesting engine
+└── bot.py           # Telegram bot commands
 ```
 
-### Ticker Management (CLI)
-```bash
-python3 ticker_manager_cli.py add TSLA
-python3 ticker_manager_cli.py remove TSLA
-python3 ticker_manager_cli.py list
-python3 ticker_manager_cli.py search AAPL
-python3 ticker_manager_cli.py count
-```
+## Technical Indicators
 
-## Architecture
-
-### Entry Points
-- `us-rsi-william-notifier-with-scan.py` - Main async monitoring loop with market hours detection, batch processing (10 tickers/batch, 3s delay), 30-min analysis cycles, 6-hour heartbeats
-- `us-rsi-william-backtest.py` - Backtesting engine for historical performance analysis
-- `ticker_manager_cli.py` - CLI for ticker list management
-
-### Core Modules
-- `ticker_manager.py` - Ticker file I/O, market status detection, data fetching with retry/backoff
-- `stock_scanner.py` - Unified async scanning for main bot and CLI
-- `tech_indicator/indicator.py` - RSI and Williams %R calculations, signal generation
-- `message/telegram_message.py` - Async Telegram integration
-- `config/config.py` - Environment variable loading (tokens)
-- `logger/logger.py` - Rotating file handler setup
-
-### Data Files
-- `tickers.json` - Persistent ticker list (auto-reloaded each cycle)
-- `log/rsi_william_usa.log` - Rotating logs (10MB, 5 backups)
-- `output_files/` - Backtest results
-
-## Technical Indicator Logic
-
-**Buy Signal:** Williams %R < -80 AND RSI < 30 (oversold)
-**Sell Signal:** Williams %R > -20 AND RSI > 70 (overbought)
-
-Both indicators use 14-period calculations on 3-month historical data.
+**Buy Signal:** Williams %R < -80 AND RSI < 30
+**Sell Signal:** Williams %R > -20 AND RSI > 70
 
 ## Environment Setup
 
-Copy `.env.example` to `.env` and fill in your values:
 ```bash
 cp .env.example .env
-```
-
-`.env` file:
-```
-TELEGRAM_BOT_TOKEN=your_bot_token
-TELEGRAM_CHAT_ID=your_chat_id
+# Edit .env with your Telegram credentials
 ```
 
 ## Key Patterns
 
-- **Rate Limiting:** Yahoo Finance API has limits - code uses batch processing and exponential backoff (5s × 2^attempt) for 429 errors
-- **Market Hours:** Different behavior for premarket (4-9:30 AM ET), regular (9:30 AM-4 PM ET), after-hours (4-8 PM ET), weekends
-- **Async/Await:** All I/O operations use async patterns
-- **Korean Comments:** Codebase uses Korean language for comments and log messages
+- **Rate Limiting:** Batch processing (10 tickers/batch) with exponential backoff for Yahoo Finance API
+- **Market Hours:** Handles premarket, regular, after-hours, weekends (US Eastern time)
+- **Async:** All I/O operations use async/await
+- **Data:** Tickers stored in `data/tickers.json`, logs in `log/`, backtest output in `output/`

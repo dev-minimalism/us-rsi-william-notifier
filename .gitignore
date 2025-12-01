@@ -11,6 +11,9 @@ __pycache__/
 .Python
 *.egg-info/
 *.egg
+build/
+dist/
+.eggs/
 
 # Virtual environments
 venv/
@@ -26,8 +29,13 @@ ENV/
 
 # Logs and output
 /log/
-/output_files/
+/output/
 
 # OS
 .DS_Store
 Thumbs.db
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
