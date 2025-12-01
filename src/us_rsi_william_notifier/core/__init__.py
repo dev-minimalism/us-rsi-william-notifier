@@ -8,6 +8,7 @@ from .config import (
     LOG_DIR,
     OUTPUT_DIR,
     CHECK_INTERVAL,
+    HEARTBEAT_INTERVAL,
     BATCH_SIZE,
     INDICATOR_PERIOD,
 )
@@ -22,6 +23,7 @@ __all__ = [
     "LOG_DIR",
     "OUTPUT_DIR",
     "CHECK_INTERVAL",
+    "HEARTBEAT_INTERVAL",
     "BATCH_SIZE",
     "INDICATOR_PERIOD",
     "logger",

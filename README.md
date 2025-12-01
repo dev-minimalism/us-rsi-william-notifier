@@ -11,6 +11,7 @@
 - **동적 티커 관리**: 런타임에 종목 추가/삭제 가능
 - **텔레그램 알림**: 매수/매도 신호 즉시 알림
 - **백테스팅**: 전략 성과 검증 기능
+- **Paper Trading**: 가상 거래 기록 및 통계 (PostgreSQL)
 - **시장 시간 인식**: 프리마켓, 정규장, 애프터마켓, 주말 자동 감지
 - **라이브러리로 사용 가능**: 다른 프로젝트에서 import하여 사용
 
@@ -40,9 +41,21 @@ cp .env.example .env
 ```
 
 `.env` 파일:
-```
+```bash
+# Telegram
 TELEGRAM_BOT_TOKEN=your_bot_token_here
 TELEGRAM_CHAT_ID=your_chat_id_here
+
+# Paper Trading (PostgreSQL via SSH tunnel)
+SSH_HOST=your_server_ip
+SSH_USER=your_ssh_user
+SSH_KEY_PATH=~/.ssh/id_rsa
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=us_rsi_william_notifier_db
+DB_USER=your_db_user
+DB_PASSWORD=your_db_password
+PAPER_TRADING_INITIAL_CASH=100000
 ```
 
 ### Telegram Bot Setup
@@ -56,14 +69,15 @@ TELEGRAM_CHAT_ID=your_chat_id_here
 ### CLI Commands
 
 ```bash
-# Start monitoring
-us-rsi-william-notifier monitor
+# Start monitor + bot together (권장)
+us-rsi-william-notifier start
 
-# Start Telegram bot
-us-rsi-william-notifier bot
+# Or run separately
+us-rsi-william-notifier monitor    # 자동 모니터링만
+us-rsi-william-notifier bot        # 텔레그램 봇만
 
 # Or run as module
-python -m us_rsi_william_notifier monitor
+python -m us_rsi_william_notifier start
 
 # Ticker management
 us-rsi-william-notifier list              # Show all tickers
@@ -77,6 +91,16 @@ us-rsi-william-notifier scan
 
 # Backtest
 us-rsi-william-notifier backtest --start 2023-01-01 --end 2025-01-01 --cash 1000
+
+# Paper Trading
+us-rsi-william-notifier paper init              # DB 초기화
+us-rsi-william-notifier paper status            # 포트폴리오 현황
+us-rsi-william-notifier paper trades            # 거래 내역
+us-rsi-william-notifier paper stats             # 통계
+us-rsi-william-notifier paper buy AAPL 1000     # $1000 매수
+us-rsi-william-notifier paper sell AAPL         # 전량 매도
+us-rsi-william-notifier paper execute           # 시그널 자동 실행
+us-rsi-william-notifier paper reset             # 데이터 초기화
 ```
 
 ### Using as a Library
@@ -106,12 +130,68 @@ buy_signals, sell_signals = generate_signals(williams_r, rsi)
 
 ### Telegram Bot Commands
 
+**티커 관리**
 - `/add TICKER` - 티커 추가 (예: `/add TSLA`)
 - `/remove TICKER` - 티커 삭제
 - `/list` - 모니터링 중인 티커 목록
 - `/scan` - 즉시 스캔 실행
 - `/reset` - 기본 티커로 초기화
+
+**Paper Trading**
+- `/status` - 포트폴리오 현황
+- `/trades [N]` - 최근 거래 내역 (기본 10개)
+- `/stats` - 거래 통계 (승률, 수익/손실)
+- `/init` - Paper trading 초기화 (확인 필요)
+
 - `/help` - 도움말
+
+### Background Execution (nohup)
+
+서버에서 백그라운드로 실행하려면 `nohup` 사용:
+
+```bash
+# logs 폴더 생성
+mkdir -p logs
+
+# Monitor + Bot 함께 실행 (권장)
+nohup us-rsi-william-notifier start >> logs/app_$(date +%Y%m%d).log 2>&1 &
+
+# 또는 따로 실행
+nohup us-rsi-william-notifier monitor >> logs/monitor_$(date +%Y%m%d).log 2>&1 &
+nohup us-rsi-william-notifier bot >> logs/bot_$(date +%Y%m%d).log 2>&1 &
+
+# 프로세스 확인
+ps aux | grep us-rsi-william-notifier
+
+# 로그 확인
+tail -f logs/app_$(date +%Y%m%d).log
+
+# 프로세스 종료
+pkill -f "us-rsi-william-notifier"
+
+# 오래된 로그 정리 (30일 이상)
+find logs -name "*.log" -mtime +30 -delete
+```
+
+**권장: screen 또는 tmux 사용**커밋 
+
+```bash
+# screen 사용
+screen -S notifier
+us-rsi-william-notifier start
+# Ctrl+A, D로 detach
+
+# 다시 접속
+screen -r notifier
+
+# tmux 사용
+tmux new -s notifier
+us-rsi-william-notifier start
+# Ctrl+B, D로 detach
+
+# 다시 접속
+tmux attach -t notifier
+```
 
 ## Trading Strategy
 
@@ -150,6 +230,7 @@ us-rsi-william-notifier/
 │   ├── analysis/             # Indicators, scanner, backtest
 │   ├── notification/         # Telegram
 │   ├── data/                 # Ticker management
+│   ├── database/             # Paper trading (PostgreSQL)
 │   └── cli/                  # CLI, monitor, bot
 ├── data/                     # Ticker data files
 ├── pyproject.toml            # Package config

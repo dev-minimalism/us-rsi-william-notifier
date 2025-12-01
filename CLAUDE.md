@@ -36,6 +36,16 @@ us-rsi-william-notifier scan
 
 # Run backtest
 us-rsi-william-notifier backtest --start 2023-01-01 --end 2025-01-01 --cash 1000
+
+# Paper trading
+us-rsi-william-notifier paper init              # Initialize database
+us-rsi-william-notifier paper status            # Portfolio status
+us-rsi-william-notifier paper trades            # Trade history
+us-rsi-william-notifier paper stats             # Trade statistics
+us-rsi-william-notifier paper buy AAPL 1000     # Buy $1000 of AAPL
+us-rsi-william-notifier paper sell AAPL         # Sell all AAPL
+us-rsi-william-notifier paper execute           # Auto-execute signals
+us-rsi-william-notifier paper reset             # Reset all data
 ```
 
 ## Package Structure
@@ -60,6 +70,13 @@ src/us_rsi_william_notifier/
 ├── data/                    # Data management
 │   ├── __init__.py
 │   └── tickers.py           # Ticker list management
+├── database/                # Paper trading database (PostgreSQL)
+│   ├── __init__.py
+│   ├── connection.py        # SSH tunnel + PostgreSQL connection
+│   ├── models.py            # Database schema and initialization
+│   ├── trades.py            # Trade recording and positions
+│   ├── statistics.py        # Portfolio stats and metrics
+│   └── paper_trading.py     # Signal execution service
 └── cli/                     # Command-line interface
     ├── __init__.py
     ├── commands.py          # CLI commands (argparse)
@@ -103,8 +120,16 @@ result = await scan_stocks(tickers)
 
 ```bash
 cp .env.example .env
-# Edit .env with your Telegram credentials
+# Edit .env with your credentials
 ```
+
+Required for monitoring:
+- `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
+
+Required for paper trading:
+- `SSH_HOST`, `SSH_USER`, `SSH_KEY_PATH` - SSH tunnel config
+- `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` - PostgreSQL config
+- `PAPER_TRADING_INITIAL_CASH` - Starting capital (default: $100,000)
 
 ## Key Patterns
 
@@ -112,3 +137,4 @@ cp .env.example .env
 - **Market Hours:** Handles premarket, regular, after-hours, weekends (US Eastern time)
 - **Async:** All I/O operations use async/await
 - **Data:** Tickers stored in `data/tickers.json`, logs in `log/`, backtest output in `output/`
+- **Paper Trading:** PostgreSQL via SSH tunnel, max 10% position size, sells executed before buys
