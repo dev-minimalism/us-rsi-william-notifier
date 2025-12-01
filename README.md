@@ -150,30 +150,22 @@ buy_signals, sell_signals = generate_signals(williams_r, rsi)
 서버에서 백그라운드로 실행하려면 `nohup` 사용:
 
 ```bash
-# logs 폴더 생성
-mkdir -p logs
-
-# Monitor + Bot 함께 실행 (권장)
-nohup us-rsi-william-notifier start >> logs/app_$(date +%Y%m%d).log 2>&1 &
-
-# 또는 따로 실행
-nohup us-rsi-william-notifier monitor >> logs/monitor_$(date +%Y%m%d).log 2>&1 &
-nohup us-rsi-william-notifier bot >> logs/bot_$(date +%Y%m%d).log 2>&1 &
+# 백그라운드 실행
+nohup us-rsi-william-notifier start > /dev/null 2>&1 &
 
 # 프로세스 확인
 ps aux | grep us-rsi-william-notifier
 
-# 로그 확인
-tail -f logs/app_$(date +%Y%m%d).log
+# 로그 확인 (log/ 폴더에 날짜별 자동 저장)
+tail -f log/stock_notifier.log
 
 # 프로세스 종료
 pkill -f "us-rsi-william-notifier"
-
-# 오래된 로그 정리 (30일 이상)
-find logs -name "*.log" -mtime +30 -delete
 ```
 
-**권장: screen 또는 tmux 사용**커밋 
+> 로그는 `log/stock_notifier.log`에 저장되며, 자정마다 `stock_notifier.log.20251201` 형식으로 rotate됩니다. (30일 보관)
+
+**권장: screen 또는 tmux 사용**
 
 ```bash
 # screen 사용
