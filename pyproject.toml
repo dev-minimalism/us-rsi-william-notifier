@@ -3,7 +3,7 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "stock-notifier"
+name = "us-rsi-william-notifier"
 version = "1.0.0"
 description = "US Stock RSI-Williams %R Notifier with Telegram alerts"
 readme = "README.md"
@@ -42,7 +42,7 @@ backtest = [
 ]
 
 [project.scripts]
-stock-notifier = "stock_notifier.cli:main"
+us-rsi-william-notifier = "us_rsi_william_notifier.cli:main"
 
 [project.urls]
 Repository = "https://github.com/dev-minimalism/us-rsi-william-notifier"
@@ -57,7 +57,7 @@ select = ["E", "F", "I", "N", "W"]
 ignore = ["E501"]
 
 [tool.ruff.isort]
-known-first-party = ["stock_notifier"]
+known-first-party = ["us_rsi_william_notifier"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

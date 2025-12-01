@@ -16,31 +16,31 @@ pip install -e .
 pip install -e ".[backtest]"
 
 # Run the monitor
-stock-notifier monitor
+us-rsi-william-notifier monitor
 
 # Or run as module
-python -m stock_notifier monitor
+python -m us_rsi_william_notifier monitor
 
 # Ticker management
-stock-notifier list
-stock-notifier add TSLA
-stock-notifier remove TSLA
-stock-notifier search AAPL
-stock-notifier count
+us-rsi-william-notifier list
+us-rsi-william-notifier add TSLA
+us-rsi-william-notifier remove TSLA
+us-rsi-william-notifier search AAPL
+us-rsi-william-notifier count
 
 # Run immediate scan
-stock-notifier scan
+us-rsi-william-notifier scan
 
 # Run backtest
-stock-notifier backtest --start 2023-01-01 --end 2025-01-01 --cash 1000
+us-rsi-william-notifier backtest --start 2023-01-01 --end 2025-01-01 --cash 1000
 ```
 
 ## Package Structure
 
 ```
-src/stock_notifier/
-├── __init__.py      # Package version
-├── __main__.py      # Entry: python -m stock_notifier
+src/us_rsi_william_notifier/
+├── __init__.py      # Package exports
+├── __main__.py      # Entry: python -m us_rsi_william_notifier
 ├── cli.py           # CLI commands (argparse)
 ├── config.py        # Configuration from .env
 ├── logger.py        # Rotating file logger
@@ -52,6 +52,26 @@ src/stock_notifier/
 ├── monitor.py       # Main monitoring loop
 ├── backtest.py      # Backtesting engine
 └── bot.py           # Telegram bot commands
+```
+
+## Using as a Library
+
+```python
+from us_rsi_william_notifier import (
+    calculate_rsi,
+    calculate_williams_r,
+    generate_signals,
+    scan_stocks,
+    load_tickers,
+    get_market_status,
+)
+
+# Check market status
+is_open, info, status = get_market_status()
+
+# Load and scan tickers
+tickers = load_tickers()
+result = await scan_stocks(tickers)
 ```
 
 ## Technical Indicators

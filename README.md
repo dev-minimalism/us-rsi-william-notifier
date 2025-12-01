@@ -12,6 +12,7 @@
 - **텔레그램 알림**: 매수/매도 신호 즉시 알림
 - **백테스팅**: 전략 성과 검증 기능
 - **시장 시간 인식**: 프리마켓, 정규장, 애프터마켓, 주말 자동 감지
+- **라이브러리로 사용 가능**: 다른 프로젝트에서 import하여 사용
 
 ## Installation
 
@@ -56,23 +57,48 @@ TELEGRAM_CHAT_ID=your_chat_id_here
 
 ```bash
 # Start monitoring
-stock-notifier monitor
+us-rsi-william-notifier monitor
 
 # Or run as module
-python -m stock_notifier monitor
+python -m us_rsi_william_notifier monitor
 
 # Ticker management
-stock-notifier list              # Show all tickers
-stock-notifier add TSLA          # Add ticker
-stock-notifier remove TSLA       # Remove ticker
-stock-notifier search AAPL       # Search tickers
-stock-notifier count             # Show count
+us-rsi-william-notifier list              # Show all tickers
+us-rsi-william-notifier add TSLA          # Add ticker
+us-rsi-william-notifier remove TSLA       # Remove ticker
+us-rsi-william-notifier search AAPL       # Search tickers
+us-rsi-william-notifier count             # Show count
 
 # Immediate scan
-stock-notifier scan
+us-rsi-william-notifier scan
 
 # Backtest
-stock-notifier backtest --start 2023-01-01 --end 2025-01-01 --cash 1000
+us-rsi-william-notifier backtest --start 2023-01-01 --end 2025-01-01 --cash 1000
+```
+
+### Using as a Library
+
+```python
+from us_rsi_william_notifier import (
+    calculate_rsi,
+    calculate_williams_r,
+    generate_signals,
+    scan_stocks,
+    load_tickers,
+    get_market_status,
+    MarketStatus,
+)
+
+# Check market status
+is_open, info, status = get_market_status()
+print(f"Market is {'open' if is_open else 'closed'}: {status}")
+
+# Calculate indicators
+import pandas as pd
+data = pd.DataFrame({'high': [...], 'low': [...], 'close': [...]})
+rsi = calculate_rsi(data)
+williams_r = calculate_williams_r(data)
+buy_signals, sell_signals = generate_signals(williams_r, rsi)
 ```
 
 ### Telegram Bot Commands
@@ -115,19 +141,20 @@ Top Performers:
 
 ```
 us-rsi-william-notifier/
-├── src/stock_notifier/    # Main package
-│   ├── cli.py             # CLI interface
-│   ├── monitor.py         # Monitoring loop
-│   ├── scanner.py         # Stock scanning
-│   ├── indicators.py      # RSI, Williams %R
-│   ├── telegram.py        # Telegram messaging
-│   ├── tickers.py         # Ticker management
-│   ├── market.py          # Market hours
-│   ├── backtest.py        # Backtesting
-│   └── bot.py             # Telegram bot
-├── data/                  # Ticker data
-├── pyproject.toml         # Package config
-└── .env.example           # Environment template
+├── src/us_rsi_william_notifier/  # Main package
+│   ├── __init__.py               # Public API exports
+│   ├── cli.py                    # CLI interface
+│   ├── monitor.py                # Monitoring loop
+│   ├── scanner.py                # Stock scanning
+│   ├── indicators.py             # RSI, Williams %R
+│   ├── telegram.py               # Telegram messaging
+│   ├── tickers.py                # Ticker management
+│   ├── market.py                 # Market hours
+│   ├── backtest.py               # Backtesting
+│   └── bot.py                    # Telegram bot
+├── data/                         # Ticker data
+├── pyproject.toml                # Package config
+└── .env.example                  # Environment template
 ```
 
 ## License
