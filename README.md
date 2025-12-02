@@ -3,17 +3,17 @@
 [![Python](https://img.shields.io/badge/python-3.11+-blue)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-미국 주식에 대해 RSI + Williams %R 지표를 기반으로 매수/매도 신호를 텔레그램으로 알려주는 봇
+A Python package that monitors US stocks using RSI and Williams %R technical indicators, sending buy/sell signals via Telegram.
 
 ## Features
 
-- **실시간 모니터링**: 30분 간격으로 70+ 종목 분석
-- **동적 티커 관리**: 런타임에 종목 추가/삭제 가능
-- **텔레그램 알림**: 매수/매도 신호 즉시 알림
-- **백테스팅**: 전략 성과 검증 기능
-- **Paper Trading**: 가상 거래 기록 및 통계 (PostgreSQL)
-- **시장 시간 인식**: 프리마켓, 정규장, 애프터마켓, 주말 자동 감지
-- **라이브러리로 사용 가능**: 다른 프로젝트에서 import하여 사용
+- **Real-time Monitoring**: Analyzes 70+ stocks every 30 minutes
+- **Dynamic Ticker Management**: Add/remove tickers at runtime
+- **Telegram Notifications**: Instant alerts for buy/sell signals
+- **Backtesting**: Validate strategy performance with historical data
+- **Paper Trading**: Virtual trading with PostgreSQL storage
+- **Market Hours Detection**: Handles premarket, regular hours, after-hours, and weekends
+- **Library Support**: Import and use in your own projects
 
 ## Installation
 
@@ -36,11 +36,10 @@ pip install -e ".[backtest]"
 ## Configuration
 
 ```bash
-# Copy example and edit
 cp .env.example .env
 ```
 
-`.env` 파일:
+Edit `.env`:
 ```bash
 # Telegram
 TELEGRAM_BOT_TOKEN=your_bot_token_here
@@ -60,21 +59,21 @@ PAPER_TRADING_INITIAL_CASH=100000
 
 ### Telegram Bot Setup
 
-1. 텔레그램에서 @BotFather 검색
-2. `/newbot` 명령어로 새 봇 생성
-3. 받은 토큰을 `.env` 파일에 설정
+1. Search for @BotFather on Telegram
+2. Create a new bot with `/newbot` command
+3. Copy the token to your `.env` file
 
 ## Usage
 
 ### CLI Commands
 
 ```bash
-# Start monitor + bot together (권장)
+# Start monitor + bot together (recommended)
 us-rsi-william-notifier start
 
 # Or run separately
-us-rsi-william-notifier monitor    # 자동 모니터링만
-us-rsi-william-notifier bot        # 텔레그램 봇만
+us-rsi-william-notifier monitor    # Auto monitoring only
+us-rsi-william-notifier bot        # Telegram bot only
 
 # Or run as module
 python -m us_rsi_william_notifier start
@@ -93,14 +92,14 @@ us-rsi-william-notifier scan
 us-rsi-william-notifier backtest --start 2023-01-01 --end 2025-01-01 --cash 1000
 
 # Paper Trading
-us-rsi-william-notifier paper init              # DB 초기화
-us-rsi-william-notifier paper status            # 포트폴리오 현황
-us-rsi-william-notifier paper trades            # 거래 내역
-us-rsi-william-notifier paper stats             # 통계
-us-rsi-william-notifier paper buy AAPL 1000     # $1000 매수
-us-rsi-william-notifier paper sell AAPL         # 전량 매도
-us-rsi-william-notifier paper execute           # 시그널 자동 실행
-us-rsi-william-notifier paper reset             # 데이터 초기화
+us-rsi-william-notifier paper init              # Initialize database
+us-rsi-william-notifier paper status            # Portfolio status
+us-rsi-william-notifier paper trades            # Trade history
+us-rsi-william-notifier paper stats             # Statistics
+us-rsi-william-notifier paper buy AAPL 1000     # Buy $1000 of AAPL
+us-rsi-william-notifier paper sell AAPL         # Sell all shares
+us-rsi-william-notifier paper execute           # Auto-execute signals
+us-rsi-william-notifier paper reset             # Reset all data
 ```
 
 ### Using as a Library
@@ -130,74 +129,74 @@ buy_signals, sell_signals = generate_signals(williams_r, rsi)
 
 ### Telegram Bot Commands
 
-**티커 관리**
-- `/add TICKER` - 티커 추가 (예: `/add TSLA`)
-- `/remove TICKER` - 티커 삭제
-- `/list` - 모니터링 중인 티커 목록
-- `/scan` - 즉시 스캔 실행
-- `/reset` - 기본 티커로 초기화
+**Ticker Management**
+- `/add TICKER` - Add ticker (e.g., `/add TSLA`)
+- `/remove TICKER` - Remove ticker
+- `/list` - Show monitored tickers
+- `/scan` - Run immediate scan
+- `/reset` - Reset to default tickers
 
 **Paper Trading**
-- `/status` - 포트폴리오 현황
-- `/trades [N]` - 최근 거래 내역 (기본 10개)
-- `/stats` - 거래 통계 (승률, 수익/손실)
-- `/init` - Paper trading 초기화 (확인 필요)
+- `/status` - Portfolio status
+- `/trades [N]` - Recent trades (default: 10)
+- `/stats` - Trading statistics (win rate, P&L)
+- `/init` - Initialize paper trading (requires confirmation)
 
-- `/help` - 도움말
+- `/help` - Show help
 
-### Background Execution (nohup)
+### Background Execution
 
-서버에서 백그라운드로 실행하려면 `nohup` 사용:
+Run in background on a server using `nohup`:
 
 ```bash
-# 백그라운드 실행
+# Start in background
 nohup us-rsi-william-notifier start > /dev/null 2>&1 &
 
-# 프로세스 확인
+# Check process
 ps aux | grep us-rsi-william-notifier
 
-# 로그 확인 (log/ 폴더에 날짜별 자동 저장)
+# View logs (auto-saved to log/ folder by date)
 tail -f log/stock_notifier.log
 
-# 프로세스 종료
+# Stop process
 pkill -f "us-rsi-william-notifier"
 ```
 
-> 로그는 `log/stock_notifier.log`에 저장되며, 자정마다 `stock_notifier.log.20251201` 형식으로 rotate됩니다. (30일 보관)
+> Logs are saved to `log/stock_notifier.log` and rotated daily at midnight (e.g., `stock_notifier.log.20251201`). Retained for 30 days.
 
-**권장: screen 또는 tmux 사용**
+**Recommended: Use screen or tmux**
 
 ```bash
-# screen 사용
+# Using screen
 screen -S notifier
 us-rsi-william-notifier start
-# Ctrl+A, D로 detach
+# Ctrl+A, D to detach
 
-# 다시 접속
+# Reattach
 screen -r notifier
 
-# tmux 사용
+# Using tmux
 tmux new -s notifier
 us-rsi-william-notifier start
-# Ctrl+B, D로 detach
+# Ctrl+B, D to detach
 
-# 다시 접속
+# Reattach
 tmux attach -t notifier
 ```
 
 ## Trading Strategy
 
-**매수 신호 (Buy Signal)**
-- Williams %R < -80 (과매도)
-- RSI < 30 (과매도)
+**Buy Signal**
+- Williams %R < -80 (oversold)
+- RSI < 30 (oversold)
 
-**매도 신호 (Sell Signal)**
-- Williams %R > -20 (과매수)
-- RSI > 70 (과매수)
+**Sell Signal**
+- Williams %R > -20 (overbought)
+- RSI > 70 (overbought)
 
 ## Backtest Results
 
-기간: 2022-01-05 ~ 2025-01-05
+Period: 2022-01-05 ~ 2025-01-05
 
 ```
 Total Initial Cash: 14,000 USD
