@@ -45,7 +45,7 @@ cp .env.example .env
 | Variable | Needed for | Default |
 |---|---|---|
 | `TELEGRAM_BOT_TOKEN` | Alerts and the Telegram bot | – |
-| `TELEGRAM_CHAT_ID` | Alerts | – |
+| `TELEGRAM_CHAT_ID` | Alerts and the Telegram bot (numeric ID) | – |
 | `SSH_HOST`, `SSH_USER`, `SSH_KEY_PATH` | Paper trading | `SSH_KEY_PATH=~/.ssh/id_rsa` |
 | `SSH_PORT` | Paper trading | `22` |
 | `DB_HOST`, `DB_PORT`, `DB_NAME` | Paper trading | `localhost`, `5432`, `us_rsi_william_notifier_db` |
@@ -161,9 +161,9 @@ To trade on signals regularly, run `paper execute` on a schedule (for example wi
 | `/init` | Delete all paper trading data. Send `/init confirm [cash]` to proceed. |
 | `/help` | Show help |
 
-> **Warning:** The bot does not check who sends a command.
-> Anyone who finds the bot can change the ticker list or delete paper trading data.
-> Do not share the bot's username.
+The bot answers only the chat set in `TELEGRAM_CHAT_ID`.
+Commands from any other chat are ignored.
+The bot does not start if `TELEGRAM_CHAT_ID` is missing or not a number.
 
 ### Use as a library
 

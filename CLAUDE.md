@@ -61,7 +61,7 @@ data/tickers.load_tickers()  ->  analysis/scanner.scan_stocks()  ->  ScanResult(
 - **Non-atomic trades.** Every `db.execute*()` and `db.cursor()` uses the same connection and commits on exit. `record_trade` calls `get_account_cash()` inside its own cursor block, so in the SELL path the position change is committed before the cash update and trade insert run.
 - **Position size** is 10% of current cash, not of total portfolio value (the docstring says portfolio).
 - **The monitor never trades.** Paper trades happen only through `paper execute` / `paper buy` / `paper sell`. Nothing writes `daily_snapshots` (`record_daily_snapshot()` has no caller).
-- **No bot access control.** `cli/bot.py` answers anyone; `/init confirm` truncates all paper-trading tables.
+- **Bot access control.** `run_bot()` registers every command from its `commands` dict with `filters.Chat(TELEGRAM_CHAT_ID)` and refuses to start without a numeric chat ID. Add new commands to that dict, not with a separate `add_handler`, or they will answer any chat (`/init confirm` truncates all paper-trading tables).
 - `last_alert` is updated even when the Telegram send fails, because `send_message` returns `False` instead of raising.
 - ruff config in `pyproject.toml` uses deprecated top-level `select`/`ignore`/`isort` keys (ruff prints a warning; move them under `[tool.ruff.lint]`).
 

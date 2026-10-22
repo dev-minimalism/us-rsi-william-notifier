@@ -3,9 +3,9 @@
 import asyncio
 
 from telegram import Update
-from telegram.ext import Application, CommandHandler, ContextTypes
+from telegram.ext import Application, CommandHandler, ContextTypes, filters
 
-from ..core import TELEGRAM_TOKEN
+from ..core import TELEGRAM_TOKEN, TELEGRAM_CHAT_ID
 from ..data import load_tickers, add_ticker, remove_ticker, search_tickers, save_tickers, DEFAULT_TICKERS
 from ..analysis import scan_stocks, format_signal_message
 from ..core.config import PAPER_TRADING_INITIAL_CASH
@@ -335,23 +335,36 @@ async def run_bot() -> None:
         print("Set it in your .env file")
         return
 
+    # Only the configured chat may run commands; updates from other chats are ignored.
+    try:
+        allowed_chat_id = int(TELEGRAM_CHAT_ID)
+    except (TypeError, ValueError):
+        print("❌ TELEGRAM_CHAT_ID must be set to a numeric chat ID!")
+        print("Set it in your .env file")
+        return
+
     print("🤖 Starting Telegram Bot...")
 
     app = Application.builder().token(TELEGRAM_TOKEN).build()
 
-    app.add_handler(CommandHandler("add", cmd_add))
-    app.add_handler(CommandHandler("remove", cmd_remove))
-    app.add_handler(CommandHandler("list", cmd_list))
-    app.add_handler(CommandHandler("search", cmd_search))
-    app.add_handler(CommandHandler("count", cmd_count))
-    app.add_handler(CommandHandler("scan", cmd_scan))
-    app.add_handler(CommandHandler("reset", cmd_reset))
-    app.add_handler(CommandHandler("status", cmd_status))
-    app.add_handler(CommandHandler("trades", cmd_trades))
-    app.add_handler(CommandHandler("stats", cmd_stats))
-    app.add_handler(CommandHandler("init", cmd_init))
-    app.add_handler(CommandHandler("help", cmd_help))
-    app.add_handler(CommandHandler("start", cmd_help))
+    allowed_chat = filters.Chat(chat_id=allowed_chat_id)
+    commands = {
+        "add": cmd_add,
+        "remove": cmd_remove,
+        "list": cmd_list,
+        "search": cmd_search,
+        "count": cmd_count,
+        "scan": cmd_scan,
+        "reset": cmd_reset,
+        "status": cmd_status,
+        "trades": cmd_trades,
+        "stats": cmd_stats,
+        "init": cmd_init,
+        "help": cmd_help,
+        "start": cmd_help,
+    }
+    for command, callback in commands.items():
+        app.add_handler(CommandHandler(command, callback, filters=allowed_chat))
 
     print("✅ Bot is running!")
     print("Commands: /add, /remove, /list, /scan, /status, /trades, /stats, /help")
